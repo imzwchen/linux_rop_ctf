@@ -8,3 +8,6 @@ wheels/
 
 # Virtual environments
 .venv
+
+# 运行时生成的构建产物（legacy 映射副本等）
+.cache/
