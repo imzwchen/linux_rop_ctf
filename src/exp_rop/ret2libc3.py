@@ -1,30 +1,4 @@
 #!/usr/bin/env python3
-"""ret2libc3：既无 system 也无 "/bin/sh"，先泄漏 libc 基址，再二次劫持。
-
-目标
-    ret/ret2libc3（i386，NX on / no canary / no PIE）
-
-要素
-    puts@plt = 0x08048460
-    puts@got = 0x0804a018
-    _start   = 0x080484d0
-    本机 libc：/lib32/libc.so.6（glibc 2.39）
-
-利用思路
-    第一次：返回 puts@plt，参数为 puts@got，打印已解析的 libc 地址：
-        [0x70 填充][puts@plt][_start][puts@got]
-    puts 返回 _start，程序重新经 __libc_start_main 进入 main，可再发一次 payload。
-        libc_base = puts 实际地址 - libc.symbols["puts"]
-        system    = libc_base + libc.symbols["system"]
-        binsh     = libc_base + next(libc.search(b"/bin/sh"))
-    第二次：[0x70 填充][system][占位返回地址][binsh]
-
-注意
-    puts 遇 \\x00 会停止输出，地址中也可能含 \\x0a，故对泄漏值校验低 12 位
-    （页内偏移固定）并自动重试；偏移须按本机 libc 计算，不能照抄课件 2.31 的数字。
-
-运行：python src/exp_rop/ret2libc3.py
-"""
 
 from pathlib import Path
 

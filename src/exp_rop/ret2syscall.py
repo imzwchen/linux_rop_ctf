@@ -1,24 +1,4 @@
 #!/usr/bin/env python3
-"""ret2syscall：没有 system()，用 ROP 拼出 execve 系统调用。
-
-目标
-    ret/rop（静态链接的 i386 程序，题目中的 ret2syscall）
-
-要素
-    NX on / no canary / no PIE；.rodata 中有 "/bin/sh" @ 0x080be408，但没有 system()。
-
-利用思路
-    execve 的系统调用约定：eax = 11、ebx = addr("/bin/sh")、ecx = 0、edx = 0，
-    随后 int 0x80。用 ROPgadget 找出四个 gadget，按顺序铺在栈上。
-    gadget 已用 objdump 逐条确认：
-        0x080bb196  pop eax ; ret
-        0x0806eb91  pop ecx ; pop ebx ; ret
-        0x0806eb6a  pop edx ; ret
-        0x08049421  int 0x80
-    栈偏移同其他题：0x6c + 4 = 0x70。
-
-运行：python src/exp_rop/ret2syscall.py
-"""
 
 from pathlib import Path
 

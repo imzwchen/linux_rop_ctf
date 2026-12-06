@@ -1,23 +1,4 @@
 #!/usr/bin/env python3
-"""ret2shellcode：把 shellcode 写到可执行内存，再劫持控制流跳过去。
-
-漏洞点
-    main() 先 gets(buf)（溢出），随后 strncpy(buf2, buf, 0x64)；
-    checksec：NX disabled / no canary / no PIE，buf2 = 0x0804a080。
-
-利用思路
-    payload 前段放 shellcode（gets 读入栈），strncpy 再把它复制到 .bss 的 buf2，
-    返回地址覆盖成 buf2，ret 之后直接在 buf2 上执行。
-    约束：strncpy 只复制 0x64 字节，shellcode 必须放最前且不能含 \\x00。
-
-本机环境差异
-    ret/ret2shellcode 带 PT_GNU_STACK(RWE)，内核因此不开启 READ_IMPLIES_EXEC，
-    .bss 实际是 rw-p，直接跳到 buf2 会 SIGSEGV；课件中的老式二进制没有该段，
-    .bss 才是 rwx。故默认在 .cache/ 生成一份「去掉 PT_GNU_STACK」的等价副本
-    用于演示（原文件不动）；加 --raw 参数则直接攻击原文件，可复现崩溃。
-
-运行：python src/exp_rop/ret2shellcode.py [--raw]
-"""
 
 import struct
 import sys
