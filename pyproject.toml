@@ -11,9 +11,6 @@ dependencies = [
     "pwntools>=4.12",
 ]
 
-[project.scripts]
-exp-rop = "exp_rop:main"
-
-[build-system]
-requires = ["uv_build>=0.13.6,<0.14.0"]
-build-backend = "uv_build"
+# 每个 exploit 都是独立脚本，不再打包成可安装的 Python 包
+[tool.uv]
+package = false
