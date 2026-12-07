@@ -11,4 +11,3 @@ wheels/
 
 # 运行时生成的构建产物
 .cache/
-labs/ret2csu/ret2csu
